@@ -1,12 +1,12 @@
 -- Create Database
-CREATE DATABASE OnlineBookstore;
+CREATE DATABASE OnlineBookStore;
 
 -- Using Database
 USE OnlineBookStore;
 
 -- Creating Books Table
 CREATE TABLE Books (
-    Book_ID SERIAL PRIMARY KEY,
+    Book_ID INT AUTO_INCREMENT PRIMARY KEY,
     Title VARCHAR(100),
     Author VARCHAR(100),
     Genre VARCHAR(50),
@@ -17,7 +17,7 @@ CREATE TABLE Books (
 
 -- Creating Table Customers
 CREATE TABLE Customers (
-    Customer_ID SERIAL PRIMARY KEY,
+    Customer_ID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100),
     Email VARCHAR(100),
     Phone VARCHAR(15),
@@ -27,12 +27,14 @@ CREATE TABLE Customers (
 
 -- Creating Orders Table
 CREATE TABLE Orders (
-    Order_ID SERIAL PRIMARY KEY,
-    Customer_ID INT REFERENCES Customers(Customer_ID),
-    Book_ID INT REFERENCES Books(Book_ID),
+    Order_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Customer_ID INT,
+    Book_ID INT,
     Order_Date DATE,
     Quantity INT,
-    Total_Amount NUMERIC(10, 2)
+    Total_Amount NUMERIC(10, 2),
+    FOREIGN KEY (Customer_ID) REFERENCES Customers(Customer_ID),
+    FOREIGN KEY (Book_ID) REFERENCES Books(Book_ID)
 );
 
 SELECT * FROM Books;
@@ -67,8 +69,11 @@ ORDER BY Price DESC
 LIMIT 1;
 
 -- 7.Customers who ordered more than 1 Book
-SELECT * FROM Orders 
-WHERE quantity>1;
+SELECT c.Customer_ID, c.Name, SUM(o.Quantity) AS Total_Books
+FROM Orders o
+JOIN Customers c ON o.Customer_ID = c.Customer_ID
+GROUP BY c.Customer_ID, c.Name
+HAVING SUM(o.Quantity) > 1;
 
 -- 8.All Orders where total amount exceeds 20$
 SELECT * FROM Orders 
@@ -78,9 +83,8 @@ WHERE total_amount>20;
 SELECT DISTINCT genre FROM Books;
 
 -- 10. Books with Lowest Stock
-SELECT * FROM Books 
-ORDER BY stock 
-LIMIT 1;
+SELECT * FROM Books
+WHERE Stock = (SELECT MIN(Stock) FROM Books);
 
 -- 11.Total Revenue
 SELECT SUM(total_amount) As Revenue 
